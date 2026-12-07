@@ -4,13 +4,14 @@
 `_persist_unlocked` of 0.18 wrote them (json.dumps with indent=2 and ASCII escapes,
 faiss.write_index, empty notes in the path index but not in the manifest, token lists in
 every chunk) and removes the generation, so a test starts from a pre-0.19 cache.
+
+faiss is imported where it is used: the test modules import this file before they skip
+themselves when the semantic extra is not installed.
 """
 
 import json
 import shutil
 from pathlib import Path
-
-import faiss
 
 from obsidian_vault_mcp.retrieval import generations as gen
 from obsidian_vault_mcp.retrieval.chunker import _tokenize
@@ -24,6 +25,8 @@ def current_dir(cache) -> Path:
 
 def read_current(cache):
     """(chunks in row order, vectors, seal, path_index, manifest) of the generation CURRENT names."""
+    import faiss
+
     gen_dir = current_dir(cache)
     verified = gen.verify(gen_dir, deep=True)
     chunks = [json.loads(line) for line in (gen_dir / gen.CHUNKS).read_text(encoding="utf-8").splitlines()]
@@ -40,6 +43,8 @@ def by_id(cache):
 
 
 def flat_from_generation(cache) -> None:
+    import faiss
+
     cache = Path(cache)
     chunks, vectors, seal, path_index, manifest = read_current(cache)
     index = faiss.IndexFlatIP(seal["dimension"])
