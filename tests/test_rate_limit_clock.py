@@ -1,5 +1,7 @@
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 import pytest
 from obsidian_vault_mcp import rate_limit as rl
 
@@ -8,6 +10,18 @@ def clean_limits():
  rl.reset_rate_limits()
  yield
  rl.reset_rate_limits()
+
+@pytest.fixture(autouse=True)
+def own_clock(monkeypatch):
+ # The tests below set rl.time.monotonic and rl.time.time. rl.time is the process-wide
+ # time module, so every thread and event loop in the test process saw a frozen
+ # monotonic clock and a wall clock in 2286. Give rate_limit a clock of its own.
+ monkeypatch.setattr(rl,'time',SimpleNamespace(monotonic=time.monotonic,time=time.time))
+
+def test_the_clock_patch_stays_inside_rate_limit(monkeypatch):
+ monkeypatch.setattr(rl.time,'monotonic',lambda:0.0)
+ monkeypatch.setattr(rl.time,'time',lambda:9999999999.0)
+ assert time.monotonic()>0.0 and time.time()<9999999999.0
 
 def test_wall_clock_backward_and_forward_do_not_extend_window(monkeypatch):
  now=[100.0]
