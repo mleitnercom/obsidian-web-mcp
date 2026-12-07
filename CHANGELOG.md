@@ -5,7 +5,7 @@ This project follows semantic versioning. Release dates use YYYY-MM-DD.
 
 ## [Unreleased]
 
-## [v0.19.0] - 2026-11-18
+## [v0.19.0] - 2026-12-07
 
 ### Fixed
 
@@ -29,6 +29,8 @@ Monitoring that dates the index by its files' modification times has to date a g
 ### Tests
 
 `tests/test_index_generations.py` (40, real FAISS, BM25, files, locks and child processes): a writer SIGKILLed after each of eight steps and while embedding leaves exactly the old or the new generation, and the next run reuses the vectors and removes the leftovers; a write error publishes nothing; a generation that fails its own read-back is never published; eleven kinds of damage are refused, among them the 16.11 mix with equal counts and files reordered with intact per-file order, and the parent is served and named in `/health`; with every generation damaged only semantic search stops and `vault_read` works; a second writer waits or gives up, two writers at once are serialised, readers always see one whole generation while writers publish, a generation being read is not removed; empty notes; the flat cache served, migrated and, with shifted rows, refused; the maintenance job reads no FAISS index and builds no BM25. Each of 16 protections removed on its own fails at least one test (Linux). Full suite on VM117 with `VAULT_TEST_REQUIRE_TOOLS=1`: 707 passed, 0 skipped.
+
+In production since 18.11.2026. On 06.12.2026 a shutdown from the hypervisor ended the weekly full rebuild after 45,056 of 103,977 chunks. `CURRENT` still named the previous generation, which the server loaded after the boot; the next run embedded 1,129 chunks, reused 102,858 and published the next generation, and no staging directory was left.
 
 ## [v0.18.1] - 2026-10-23
 
