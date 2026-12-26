@@ -16,6 +16,7 @@ This project follows semantic versioning. Release dates use YYYY-MM-DD.
 
 - `starlette`, `anyio` and `python-multipart` are declared dependencies with a security floor; `pypdf` needs 7.2.0 or later.
 - Production environments are built next to the running one and switched by a symlink: `docs/deploy/dependency-updates.md`.
+- `AGENTS.md`, `CLAUDE.md` and `MAINTENANCE.md` describe the release standard; `SECURITY.md` covers dependencies.
 
 ## [v0.19.0] - 2026-12-07
 
