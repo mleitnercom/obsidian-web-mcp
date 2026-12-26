@@ -117,3 +117,11 @@ because the old `.gitignore` does not list them; do not run `git clean`.
 
 The index needs no step in either direction: old and new environment read and write the
 same generations. Keep `venvs/before-<N>` until the next Sunday full rebuild has passed.
+
+## Maintenance gate
+
+The collector reads package versions from `venv/lib`; the symlink does not change that.
+It recognises `uv.lock` and a `requirements.txt` in the project root as locks, but not
+`requirements/production.txt`. Until it does, it compares sources and `pyproject.toml`
+only, and the pins are not checked. After a switch the reference commit in the gate has
+to be moved to the deployed commit, otherwise the next report shows a deviation.
