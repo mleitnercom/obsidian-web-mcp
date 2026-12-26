@@ -6,7 +6,8 @@ dist/
 wheels/
 *.egg-info
 .venv/
-venv/
+venv
+venvs/
 .env
 uv.lock
 .pytest-tmp*/
