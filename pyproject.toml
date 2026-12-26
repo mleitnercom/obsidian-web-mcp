@@ -1,13 +1,19 @@
 [project]
 name = "obsidian-web-mcp"
-version = "0.19.0"
+version = "0.19.1"
 description = "Secure remote MCP server for Obsidian vaults -- access your notes from Claude, your phone, or any MCP client, anywhere"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "mcp[cli]>=1.9.0,<2",
+    # Imported directly (auth.py, server.py) or used by request.form(); mcp only asks for
+    # far older versions. The floors are the first releases without a known advisory on
+    # 2026-12-26; production installs the exact versions in requirements/production.txt.
+    "starlette>=1.3.1",
+    "anyio>=4.14.2",
+    "python-multipart>=0.0.31",
     "python-frontmatter>=1.1.0",
-    "pypdf>=5.4.0",
+    "pypdf>=7.2.0",
     "pydantic>=2.0",
     "ruamel.yaml>=0.18.10",
     "watchdog>=4.0.0",

@@ -5,6 +5,19 @@ This project follows semantic versioning. Release dates use YYYY-MM-DD.
 
 ## [Unreleased]
 
+## [v0.19.1] - 2026-12-26
+
+### Security
+
+- **The bearer middleware reads the ASGI path, not `request.url.path`.** `request.url` is rebuilt from the client's `Host` header. With Starlette 1.0.0 and `Host: 127.0.0.1:8420/health?` an unauthenticated `POST /mcp` passed the token check (CVE-2026-48710), and the transport's host allowlist accepted it because of the pattern `127.0.0.1:*`. Reproduced on an isolated copy of the production environment: `initialize`, `tools/list` and an SSE `GET` answered without a token. All 36 tools still refused, because the rate limiter rejects a call without an authenticated principal; no note content was returned and nothing was written. The path is now taken from the scope the router dispatches on, as upstream does since jimprosser/obsidian-web-mcp#81. The fix holds with the old and the new Starlette. Tests: `tests/test_auth_path_source.py`.
+- **Dependency updates**, hash-locked in `requirements/production.txt`: starlette 1.0.0 to 1.10.0, anyio 4.13.0 to 4.16.0, certifi 2026.2.25 to 2026.11.20, PyJWT 2.12.1 to 2.15.1, cryptography 46.0.7 to 50.0.2, python-multipart 0.0.26 to 0.0.34, pypdf 6.10.2 to 7.4.2, urllib3 2.6.3 to 2.8.1, filelock 3.25.2 to 4.5.3, fsspec 2026.3.0 to 2026.9.0, idna 3.11 to 3.22, pydantic-settings 2.13.1 to 2.16.4, fastembed 0.8.0 to 0.9.1, Pillow 12.2.0 to 13.0.0. One advisory stays open without a fixed release: Pillow GHSA-rr9w-vmjp-9cg9 (`ImageMath` division). Neither this server nor fastembed uses `ImageMath`.
+
+### Changed
+
+- `starlette`, `anyio` and `python-multipart` are declared dependencies with a security floor; `pypdf` needs 7.2.0 or later.
+- Production environments are built next to the running one and switched by a symlink: `docs/deploy/dependency-updates.md`.
+- `AGENTS.md`, `CLAUDE.md` and `MAINTENANCE.md` describe the release standard; `SECURITY.md` covers dependencies.
+
 ## [v0.19.0] - 2026-12-07
 
 ### Fixed

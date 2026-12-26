@@ -77,6 +77,10 @@ sudo -u michael env VAULT_TEST_REQUIRE_TOOLS=1 venv/bin/python -m pytest -q
 
 That host has `rg`, `tesseract` and `poppler-utils`. The dev machine does not.
 
+To try other package versions, use a clone with its own venv and set `VAULT_PATH` to an
+empty directory. Without it the server module points at `~/Obsidian/MyVault`, and some
+tests pass or fail depending on whether that exists.
+
 ### 6. Real artifacts as fixtures
 
 When the subject is a processing pipeline, the fixture comes from reality: copy a real PNG

@@ -455,6 +455,8 @@ def test_when_every_generation_is_damaged_only_semantic_search_stops(env, monkey
     monkeypatch.setattr(SemanticSearchEngine, "_full_reindex_unlocked", lambda self: full_builds.append(1))
     engine = SemanticSearchEngine()
     monkeypatch.setattr(server_module, "semantic_engine", engine)
+    # Bound at import; otherwise the status depends on ~/Obsidian/MyVault of this machine.
+    monkeypatch.setattr(server_module, "VAULT_PATH", config.VAULT_PATH)
 
     health = server_module._health_payload()
 

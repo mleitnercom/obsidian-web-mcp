@@ -89,7 +89,7 @@ def _public_base_url(request: Request) -> str:
 def _protected_resource_metadata_url(request: Request) -> str:
     """Return the best discovery URL for the current protected resource."""
     base_url = _public_base_url(request)
-    normalized_path = request.url.path.rstrip("/") or "/"
+    normalized_path = request.scope["path"].rstrip("/") or "/"
     suffix = "/mcp" if normalized_path == "/mcp" or normalized_path.startswith("/mcp/") else ""
     return f"{base_url}/.well-known/oauth-protected-resource{suffix}"
 
@@ -147,7 +147,7 @@ def _request_metadata(request: Request) -> dict[str, Any]:
         "referer": referer or None,
         "origin": origin or None,
         "mcp_protocol_version": request.headers.get("mcp-protocol-version", "").strip() or None,
-        "request_path": request.url.path,
+        "request_path": request.scope["path"],
         "request_method": request.method,
     }
 
@@ -156,7 +156,11 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
     """Validates Bearer tokens on all requests except OAuth and health endpoints."""
 
     async def dispatch(self, request: Request, call_next):
-        path = request.url.path
+        # The ASGI path the router dispatches on, never request.url.path. The latter is
+        # parsed back out of a URL string that contains the client's Host header, so with
+        # Starlette < 1.0.1 "Host: 127.0.0.1:8420/health?" on POST /mcp read as the exempt
+        # "/health" here while the MCP transport answered (CVE-2026-48710).
+        path = request.scope["path"]
         normalized_path = path.rstrip("/") or "/"
 
         if normalized_path in _AUTH_EXEMPT_PATHS:
