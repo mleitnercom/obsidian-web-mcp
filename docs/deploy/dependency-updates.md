@@ -16,9 +16,6 @@ Tested as a rehearsal on 2026-12-26 in an isolated copy (`~/sec-test/prodsim`).
 `obsidian-mcp-cos-test` (`/opt/obsidian-cos-test/venv`) and `obsidian-mcp-upstream` have
 their own environments. This procedure does not touch them.
 
-`requirements/production-fastembed-0.8.txt` is the same lock with fastembed 0.8.0 and
-Pillow 12.2.0. Use it if only the Pillow/fastembed part has to be taken back.
-
 ## Open advisory
 
 Pillow GHSA-rr9w-vmjp-9cg9 (moderate): `ImageMath` division or modulo of INT32_MIN by -1
@@ -107,9 +104,13 @@ write with the new environment; its log has to show most chunks as reused.
 Environment only (keeps the middleware fix, which also works with the old packages):
 
 ```bash
-su - michael -c 'cd /home/michael/obsidian-web-mcp-fork && ln -sfn venvs/before-2026-12-26 venv' \
+su - michael -c 'cd /home/michael/obsidian-web-mcp-fork && ln -sfn venvs/<previous> venv' \
   && systemctl restart obsidian-mcp obsidian-mcp-website
 ```
+
+`<previous>` is the environment `venv` pointed to before the switch. The one from before
+2026-12-26 was deleted on 2026-12-28; only its package list is left
+(`venvs/before-2026-12-26.freeze.txt`).
 
 Environment and code: additionally `git checkout --detach <noted commit>` before the
 restart. This reopens CVE-2026-48710. `venv` and `venvs/` then show up as untracked,
