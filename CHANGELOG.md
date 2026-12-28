@@ -5,6 +5,10 @@ This project follows semantic versioning. Release dates use YYYY-MM-DD.
 
 ## [Unreleased]
 
+### Removed
+
+- `requirements/production-fastembed-0.8.txt`, the fallback lock with fastembed 0.8.0 and Pillow 12.2.0. Production does not use it, and it kept versions with known vulnerabilities in the repository. `requirements/production.txt` is unchanged.
+
 ## [v0.19.1] - 2026-12-26
 
 ### Security
