@@ -722,6 +722,9 @@ async def oauth_register(request: Request) -> JSONResponse:
     if not redirect_uris:
         return JSONResponse({"error": "invalid_client_metadata", "error_description": "redirect_uris required"}, status_code=400)
 
+    # Persisting writes the whole store: without this, a registration that is the first
+    # OAuth request after a restart replaces every client on disk.
+    _load_registered_clients()
     _cleanup_registered_clients()
 
     # Generate unique credentials for this registration instead of reusing the global secret

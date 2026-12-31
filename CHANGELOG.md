@@ -5,6 +5,10 @@ This project follows semantic versioning. Release dates use YYYY-MM-DD.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A client registration right after a restart no longer drops the stored clients.** `oauth_register` wrote the client store without reading it first. When it was the first OAuth request of the process, the file was replaced by the new client alone, and every other client had to be registered again at its next login. Tokens already issued were not affected. Tests: `tests/test_oauth_client_store_restart.py`.
+
 ### Removed
 
 - `requirements/production-fastembed-0.8.txt`, the fallback lock with fastembed 0.8.0 and Pillow 12.2.0. Production does not use it, and it kept versions with known vulnerabilities in the repository. `requirements/production.txt` is unchanged.
